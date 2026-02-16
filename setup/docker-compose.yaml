@@ -22,31 +22,32 @@ services:
         USER root
         RUN apt-get update && apt-get install -y docker.io && apt-get clean
     container_name: agent-1
+    privileged: true
     user: root
     environment:
       - JENKINS_AGENT_SSH_PUBKEY=ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAAAgQDpgYn+tiRmUGOMgCKnucDFwf47y5WBPUbCXK4jDvOZXg/y3eLhFAWhDURtddko4snSX4NLp2Tj7emPs3gKbQNnnN5eyaZ++ZsFe451vSlGL+Yg3tVJGeK0csc5r6v8mE6ObSHRPI9bSxjJhwnsKov2EiENXMKzB9dGrVIsr/KrTQ== sanjayu@harita
+      - DOCKER_HOST=unix:///var/run/docker.sock
     volumes:
-      - agent1_data:/home/jenkins/agent
+      - /home/sanjayu/jenkins_agent-1_workspace:/home/jenkins/agent:Z 
       - /run/user/1000/podman/podman.sock:/var/run/docker.sock:Z
-      - /usr/bin/podman:/usr/bin/docker:ro 
     networks:
       - jenkins-net
 
   agent-2:
-    build:
-      context: .
-      dockerfile_inline: |
-        FROM jenkins/ssh-agent:jdk17
-        USER root
-        RUN apt-get update && apt-get install -y docker.io && apt-get clean
-    container_name: agent-1
+    context: .
+    dockerfile_inline: |
+      FROM jenkins/ssh-agent:jdk17
+      USER root
+      RUN apt-get update && apt-get install -y docker.io && apt-get clean
+    container_name: agent-2
+    privileged: true
     user: root
     environment:
       - JENKINS_AGENT_SSH_PUBKEY=ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAAAgQDpgYn+tiRmUGOMgCKnucDFwf47y5WBPUbCXK4jDvOZXg/y3eLhFAWhDURtddko4snSX4NLp2Tj7emPs3gKbQNnnN5eyaZ++ZsFe451vSlGL+Yg3tVJGeK0csc5r6v8mE6ObSHRPI9bSxjJhwnsKov2EiENXMKzB9dGrVIsr/KrTQ== sanjayu@harita
+      - DOCKER_HOST=unix:///var/run/docker.sock
     volumes:
-      - agent2_data:/home/jenkins/agent
+      - /home/sanjayu/jenkins_agent-2_workspace:/home/jenkins/agent:Z
       - /run/user/1000/podman/podman.sock:/var/run/docker.sock:Z
-      - /usr/bin/podman:/usr/bin/docker:ro 
     networks:
       - jenkins-net
 
@@ -56,6 +57,4 @@ networks:
 
 volumes:
   jenkins_home:
-  agent1_data:
-  agent2_data:
 
